@@ -1,0 +1,19 @@
+[PATHS]
+IHX_FILE = input_files/data.xlsx
+SAP_FILE = input_files/SAP_Dump.xlsx
+
+[SHEETS]
+IHX_SHEET = 0
+RTGS_SHEET = RTGS
+BILLING_SHEET = BILLING
+
+[COLUMNS]
+IHX_CLAIM = Claim Number
+IHX_CHEQUE = Cheque/ NEFT/ UTR No.
+
+SAP_CHEQUE = Reference
+SAP_CLAIM = TPAID - Location
+
+[OUTPUT]
+OUTPUT_FOLDER_PREFIX = Matched_Keys_
+OUTPUT_FILE = matched_keys.xlsx
