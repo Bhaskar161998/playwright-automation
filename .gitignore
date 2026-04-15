@@ -1,0 +1,46 @@
+# 🔐 Environment variables (VERY IMPORTANT)
+.env
+.env.*
+
+# 🐍 Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 📦 Virtual environment
+venv/
+.env/
+ENV/
+env/
+
+# 📊 Logs
+*.log
+
+# 📁 Downloaded files (your automation output)
+downloads/
+*.csv
+*.xlsx
+
+# 🧪 Playwright files
+playwright-report/
+test-results/
+trace.zip
+
+# 🖥️ OS files
+.DS_Store
+Thumbs.db
+
+# 📝 VS Code / IDE
+.vscode/
+.idea/
+
+# 🔑 Secrets / config backups
+*.key
+*.pem
+*.crt
+
+# 📂 Temporary files
+*.tmp
+*.bak
+*.swp
