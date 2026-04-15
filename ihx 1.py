@@ -339,8 +339,17 @@ import os
 
 
 
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
 USERNAME = os.getenv("IHX_USER")
 PASSWORD = os.getenv("IHX_PASS")
+
+if not USERNAME or not PASSWORD:
+    raise ValueError("IHX credentials not loaded from .env")
 
 
 DOWNLOAD_PATH = os.path.join(os.getcwd(), "downloads")

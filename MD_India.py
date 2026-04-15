@@ -1,6 +1,19 @@
 import asyncio
 from playwright.async_api import async_playwright
 
+
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+USERNAME = os.getenv("MD_USER")
+PASSWORD = os.getenv("MD_PASS")
+
+if not USERNAME or not PASSWORD:
+    raise ValueError("MD India credentials not loaded")
+
 async def run():
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=False)
@@ -17,7 +30,7 @@ async def run():
 
         # Enter username
         print(" Entering username...")
-        await page.fill("#txtUserName", "150014895")
+        await page.fill("#txtUserName", "xxxxxxxxx")
 
         # Capture captcha
         print(" Capturing captcha...")

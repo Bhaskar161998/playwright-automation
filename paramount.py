@@ -480,9 +480,19 @@ from playwright.sync_api import sync_playwright
 import re
 import os
 
+
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
 DOWNLOAD_PATH = os.path.join(os.path.expanduser("~"), "Downloads")
-USERNAME = "xxxxxxxxx"
-PASSWORD = "xxxxxxxx"
+USERNAME = os.getenv("PARAMOUNT_USER")
+PASSWORD = os.getenv("PARAMOUNT_PASS")
+
+
+if not USERNAME or not PASSWORD:
+    raise ValueError("Paramount credentials not loaded")
 
 
 

@@ -90,13 +90,20 @@
 from playwright.sync_api import sync_playwright
 import os
 
+
+from dotenv import load_dotenv
+
+load_dotenv()
 # =========================
 # CONFIG
 # =========================
 DOWNLOAD_PATH = os.path.join(os.path.expanduser("~"), "Downloads")
+USERNAME = os.getenv("RELIGARE_USER")
+PASSWORD = os.getenv("RELIGARE_PASS")
 
-USERNAME = "xxxxxxxx"
-PASSWORD = "xxxxxxxx"
+
+if not USERNAME or not PASSWORD:
+    raise ValueError("Religare credentials not loaded")
 
 RELIGARE_URL = "https://healthconnect.careinsurance.com/Providers/ProviderHome"
 
