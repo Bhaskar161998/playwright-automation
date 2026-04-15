@@ -481,9 +481,9 @@ import re
 import os
 
 DOWNLOAD_PATH = os.path.join(os.path.expanduser("~"), "Downloads")
+USERNAME = "xxxxxxxxx"
+PASSWORD = "xxxxxxxx"
 
-USERNAME = "NONNW45704"
-PASSWORD = "Feb@2026"
 
 
 def solve_captcha(text):
@@ -493,14 +493,14 @@ def solve_captcha(text):
 
 def handle_popup(page):
     try:
-        print("🧹 Checking for popup...")
+        print(" Checking for popup...")
         page.wait_for_timeout(3000)
 
         if page.locator("text=Close").is_visible():
             page.locator("text=Close").click()
-            print("✅ Popup closed")
+            print(" Popup closed")
     except:
-        print("⚠️ No popup")
+        print(" No popup")
 
 
 with sync_playwright() as p:
@@ -508,7 +508,7 @@ with sync_playwright() as p:
     context = browser.new_context(accept_downloads=True)
     page = context.new_page()
 
-    print("🔄 Opening website...")
+    print(" Opening website...")
     page.goto("https://www.paramounttpa.com/", timeout=60000)
     page.wait_for_load_state("networkidle")
 
@@ -516,23 +516,23 @@ with sync_playwright() as p:
     handle_popup(page)
 
     # Step 2: Click Login
-    print("➡️ Clicking Login...")
+    print(" Clicking Login...")
     page.locator("text=Login").first.click()
 
     # Step 3: Open Provider Login (new tab)
-    print("➡️ Opening Provider Login...")
+    print(" Opening Provider Login...")
     with context.expect_page() as new_page_info:
         page.locator("a:has-text('Provider Login')").click()
 
     login_page = new_page_info.value
     login_page.wait_for_load_state()
 
-    print("✅ Switched to Provider Login tab")
+    print(" Switched to Provider Login tab")
 
     # Step 4: Wait for login form
     login_page.wait_for_selector("input[type='password']", timeout=30000)
 
-    print("🔐 Entering credentials...")
+    print(" Entering credentials...")
 
     # Username
     login_page.locator("input[placeholder*='User']").fill(USERNAME)
@@ -543,25 +543,25 @@ with sync_playwright() as p:
 
     # Captcha
     captcha_text = login_page.locator("text=/\\d+ \\+ \\d+/").inner_text()
-    print("🧮 Captcha:", captcha_text)
+    print(" Captcha:", captcha_text)
 
     captcha_result = solve_captcha(captcha_text)
     login_page.locator("input[placeholder*='captcha']").fill(captcha_result)
 
     # Submit form using ENTER
-    print("➡️ Submitting login form...")
+    print(" Submitting login form...")
     password_field.press("Enter")
 
     # Step 5: Wait for dashboard
-    print("📊 Waiting for dashboard...")
+    print(" Waiting for dashboard...")
     login_page.wait_for_load_state("networkidle")
     login_page.wait_for_timeout(5000)
 
     # ====================================================
-    # 🔥 FINAL MENU HANDLING (Hamburger Icon Fix)
+    #  FINAL MENU HANDLING (Hamburger Icon Fix)
     # ====================================================
 
-    print("📂 Opening hamburger menu...")
+    print(" Opening hamburger menu...")
 
     menu_clicked = False
 
@@ -575,13 +575,13 @@ with sync_playwright() as p:
             login_page.locator("button:has(i), button:has(svg)").first.click(timeout=5000)
             menu_clicked = True
         except:
-            # 🔥 FINAL fallback: click exact position (based on your UI)
-            print("⚠️ Using coordinate click for menu")
+            #  FINAL fallback: click exact position (based on your UI)
+            print(" Using coordinate click for menu")
             login_page.mouse.click(25, 120)
             menu_clicked = True
 
     if menu_clicked:
-        print("✅ Menu opened")
+        print(" Menu opened")
 
     login_page.wait_for_timeout(2000)
 
@@ -589,7 +589,7 @@ with sync_playwright() as p:
     # Navigate to Claims Paid
     # ====================================================
 
-    print("➡️ Clicking Claims...")
+    print(" Clicking Claims...")
 
     for text in ["Claims", "CLAIMS"]:
         try:
@@ -600,7 +600,7 @@ with sync_playwright() as p:
 
     login_page.wait_for_timeout(2000)
 
-    print("➡️ Clicking Claims Paid...")
+    print(" Clicking Claims Paid...")
 
     claims_paid = login_page.locator("text=Claims Paid")
 
@@ -617,7 +617,7 @@ with sync_playwright() as p:
     # Download Excel
     # ====================================================
 
-    print("⬇️ Downloading Excel...")
+    print("⬇ Downloading Excel...")
 
     with login_page.expect_download() as download_info:
         login_page.locator("text=Export").click()
@@ -627,6 +627,6 @@ with sync_playwright() as p:
     file_path = os.path.join(DOWNLOAD_PATH, download.suggested_filename)
     download.save_as(file_path)
 
-    print(f"✅ File downloaded to: {file_path}")
+    print(f" File downloaded to: {file_path}")
 
     browser.close()

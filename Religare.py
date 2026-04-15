@@ -95,8 +95,8 @@ import os
 # =========================
 DOWNLOAD_PATH = os.path.join(os.path.expanduser("~"), "Downloads")
 
-USERNAME = "50000151"
-PASSWORD = "Kh@12345"
+USERNAME = "xxxxxxxx"
+PASSWORD = "xxxxxxxx"
 
 RELIGARE_URL = "https://healthconnect.careinsurance.com/Providers/ProviderHome"
 
@@ -105,7 +105,7 @@ RELIGARE_URL = "https://healthconnect.careinsurance.com/Providers/ProviderHome"
 # POPUP + OVERLAY FIX
 # =========================
 def handle_popup(page):
-    print("🧹 Handling popup + overlay...")
+    print(" Handling popup + overlay...")
 
     try:
         # Wait for popup

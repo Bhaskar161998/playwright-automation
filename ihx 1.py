@@ -337,14 +337,17 @@ from playwright.sync_api import sync_playwright
 import time
 import os
 
-USERNAME = "accounts@kokilabenhospitals.com"
-PASSWORD = "Kokila@231465"
+
+
+USERNAME = os.getenv("IHX_USER")
+PASSWORD = os.getenv("IHX_PASS")
+
 
 DOWNLOAD_PATH = os.path.join(os.getcwd(), "downloads")
 
 
 def handle_popups(page):
-    print("🧹 Handling popups...")
+    print(" Handling popups...")
 
     # Handle common popup buttons
     for text in ["Reject", "Close", "No Thanks", "Cancel", "Got it", "Disconnect"]:
@@ -357,7 +360,7 @@ def handle_popups(page):
     # Handle Ant Design modal
     try:
         if page.locator(".ant-modal-wrap").is_visible():
-            print("⚠️ Modal detected, closing...")
+            print(" Modal detected, closing...")
             page.locator(".ant-modal-close").click(timeout=3000)
             time.sleep(1)
     except:
@@ -377,12 +380,12 @@ def run():
         context = browser.new_context(accept_downloads=True)
         page = context.new_page()
 
-        print("🌐 Opening IHX portal...")
+        print(" Opening IHX portal...")
         page.goto("https://provider.ihx.in/", timeout=60000)
 
         handle_popups(page)
 
-        print("🔐 Logging in...")
+        print(" Logging in...")
 
         # Fill credentials
         page.fill('input[type="text"]', USERNAME)
@@ -399,30 +402,30 @@ def run():
         try:
             login_btn.click(timeout=5000)
         except:
-            print("⚠️ Force clicking login...")
+            print(" Force clicking login...")
             login_btn.click(force=True)
 
         # Wait for dashboard
         page.wait_for_load_state("networkidle")
         time.sleep(5)
 
-        print("✅ Login successful")
+        print(" Login successful")
 
         # Click Reconciliation
         try:
             page.locator("text=Reconciliation").click(timeout=15000)
         except:
-            print("❌ Reconciliation not found")
+            print(" Reconciliation not found")
             browser.close()
             return
 
-        print("📊 Waiting for data to load...")
+        print(" Waiting for data to load...")
 
-        # 🔥 FIXED WAIT (NO MORE table issue)
+        #  FIXED WAIT (NO MORE table issue)
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(8000)
 
-        print("✅ Data assumed loaded")
+        print(" Data assumed loaded")
 
         # Ensure focus
         page.mouse.click(500, 500)
@@ -430,34 +433,34 @@ def run():
 
         keyboard = page.keyboard
 
-        print("⌨️ Performing keystrokes...")
+        print("⌨ Performing keystrokes...")
 
         # Wake up focus
         keyboard.press("Tab")
         time.sleep(1)
 
-        # 1️⃣ 5 Tabs → Ctrl + Enter
+        # 1 5 Tabs → Ctrl + Enter
         for _ in range(5):
             keyboard.press("Tab")
             time.sleep(0.4)
         keyboard.press("Control+Enter")
         time.sleep(1)
 
-        # 2️⃣ 2 Tabs → Enter
+        # 2 2 Tabs → Enter
         for _ in range(2):
             keyboard.press("Tab")
             time.sleep(0.4)
         keyboard.press("Enter")
         time.sleep(1)
 
-        # 3️⃣ 9 Tabs → Alt + Shift + F10
+        # 3 9 Tabs → Alt + Shift + F10
         for _ in range(9):
             keyboard.press("Tab")
             time.sleep(0.4)
         keyboard.press("Alt+Shift+F10")
         time.sleep(1)
 
-        # 4️⃣ 2 Tabs → Enter + Enter
+        # 4 2 Tabs → Enter + Enter
         for _ in range(2):
             keyboard.press("Tab")
             time.sleep(0.4)
@@ -469,12 +472,12 @@ def run():
         # ---------------------------
         # Download Handling
         # ---------------------------
-        print("⬇️ Waiting for download...")
+        print("⬇ Waiting for download...")
 
         os.makedirs(DOWNLOAD_PATH, exist_ok=True)
 
         with page.expect_download() as download_info:
-            # 5️⃣ 4 Tabs → Enter
+            # 5 4 Tabs → Enter
             for _ in range(4):
                 keyboard.press("Tab")
                 time.sleep(0.4)
@@ -484,7 +487,7 @@ def run():
         file_path = os.path.join(DOWNLOAD_PATH, download.suggested_filename)
         download.save_as(file_path)
 
-        print(f"✅ Download saved: {file_path}")
+        print(f" Download saved: {file_path}")
 
         time.sleep(5)
         browser.close()
