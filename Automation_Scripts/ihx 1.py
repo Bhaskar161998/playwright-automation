@@ -1,341 +1,170 @@
-# from playwright.sync_api import sync_playwright
-# import time
-# import os
-
-# URL = "https://provider.ihx.in/"
-# RECON_URL = "https://provider.ihx.in/reconciliation/recon-tat-report"
-
-# USERNAME = "accounts@kokilabenhospitals.com"
-# PASSWORD = "Kokila@231465"
-
-# DOWNLOAD_PATH = os.path.join(os.path.expanduser("~"), "Downloads")
-
-
-# # =========================
-# # ⚡ OVERLAY HANDLER
-# # =========================
-# def close_overlays(page):
-#     try:
-#         page.locator("button[aria-label='close'], .close, text=×").click(timeout=2000)
-#     except:
-#         pass
-
-#     page.evaluate("""
-#         document.querySelectorAll('.ant-modal-wrap, .ant-modal-mask, [class*=cookie], [id*=cookie]')
-#             .forEach(el => el.remove());
-#     """)
-
-
-# # =========================
-# # 🔐 LOGIN
-# # =========================
-# def login(page):
-#     print("🔐 Logging in...")
-
-#     page.fill("input[placeholder='Username']", USERNAME)
-#     page.fill("input[placeholder='Password']", PASSWORD)
-
-#     close_overlays(page)
-#     page.wait_for_timeout(1000)
-
-#     btn = page.locator("button.login-btn")
-
-#     try:
-#         btn.click(timeout=5000)
-#     except:
-#         btn.click(force=True)
-
-#     page.wait_for_selector(".ant-layout-sider", timeout=30000)
-#     print("✅ Dashboard loaded")
-
-#     page.wait_for_timeout(2000)
-
-
-# # =========================
-# # 📂 OPEN RECONCILIATION
-# # =========================
-# def open_reconciliation(page):
-#     print("📂 Opening Reconciliation report...")
-
-#     page.goto(RECON_URL, timeout=60000)
-
-#     page.wait_for_load_state("domcontentloaded")
-#     close_overlays(page)
-
-#     return page
-
-
-# # =========================
-# # ⌨️ KEYBOARD FLOW (FINAL)
-# # =========================
-# def perform_export_keyboard_steps(page):
-#     print("⌨️ Running keyboard sequence...")
-
-#     def press(key, delay=400):
-#         print(f"➡️ {key}")
-#         page.keyboard.press(key)
-#         page.wait_for_timeout(delay)
-
-#     def combo(keys, delay=600):
-#         print(f"➡️ COMBO: {' + '.join(keys)}")
-#         for k in keys:
-#             page.keyboard.down(k)
-#         page.wait_for_timeout(150)
-#         page.keyboard.press(keys[-1])
-#         page.wait_for_timeout(150)
-#         for k in reversed(keys):
-#             page.keyboard.up(k)
-#         page.wait_for_timeout(delay)
-
-#     def click_focus():
-#         page.mouse.click(900, 500)   # adjust if needed
-#         page.wait_for_timeout(800)
-#         page.keyboard.press("Escape")
-#         page.wait_for_timeout(300)
-
-#     # STEP 1
-#     click_focus()
-#     for _ in range(5):
-#         press("Tab")
-#     combo(["Control+Enter"])
-
-#     # STEP 2
-#     click_focus()
-#     for _ in range(2):
-#         press("Tab")
-#     press("Enter")
-
-#     # STEP 3
-#     click_focus()
-#     for _ in range(9):
-#         press("Tab")
-#     combo(["Alt", "Shift", "F10"])
-
-#     # STEP 4
-#     click_focus()
-#     for _ in range(2):
-#         press("Tab")
-#     press("Enter")
-#     press("Enter")
-
-#     # STEP 5 (FINAL DOWNLOAD)
-#     click_focus()
-#     for _ in range(4):
-#         press("Tab", delay=500)
-
-#     print("🎯 Triggering download...")
-#     press("Enter", delay=800)
-#     press("Enter", delay=1000)
-
-#     print("✅ Keyboard flow completed")
-
-
-# # =========================
-# # 🧠 MAIN
-# # =========================
-# def run():
-#     with sync_playwright() as p:
-#         browser = p.chromium.launch(headless=False)
-
-#         context = browser.new_context(accept_downloads=True)
-#         page = context.new_page()
-
-#         print("🔄 Opening IHX portal...")
-#         page.goto(URL, timeout=60000)
-
-#         page.wait_for_load_state("domcontentloaded")
-
-#         close_overlays(page)
-#         login(page)
-
-#         recon_page = open_reconciliation(page)
-
-#         # 🔥 WAIT FOR TABLE DATA (CRITICAL)
-#         print("⏳ Waiting for table data...")
-#         try:
-#             recon_page.wait_for_selector(".ant-table-tbody tr", timeout=30000)
-#             print("✅ Table data loaded")
-#         except:
-#             print("⚠️ Table not detected, fallback wait")
-#             recon_page.wait_for_timeout(5000)
-
-#         recon_page.wait_for_timeout(1500)
-
-#         print("⬇️ Waiting for download...")
-
-#         with recon_page.expect_download(timeout=90000) as download_info:
-#             perform_export_keyboard_steps(recon_page)
-#             recon_page.wait_for_timeout(2000)
-
-#         download = download_info.value
-
-#         file_path = os.path.join(DOWNLOAD_PATH, download.suggested_filename)
-#         download.save_as(file_path)
-
-#         print(f"✅ File downloaded to: {file_path}")
-
-#         time.sleep(5)
-#         browser.close()
-
-
-# # =========================
-# # ▶️ EXECUTE
-# # =========================
-# if __name__ == "__main__":
-#     run()
-
-
-
-
-
-
-
-
-
 from playwright.sync_api import sync_playwright
+import time
 import os
 
-# ==============================
-# KEYBOARD AUTOMATION FUNCTION
-# ==============================
-def perform_export_keyboard_steps(page):
-    print("⌨️ Running keyboard sequence...")
-
-    def press(key, delay=400):
-        print(f"➡️ {key}")
-        page.keyboard.press(key)
-        page.wait_for_timeout(delay)
-
-    def combo(keys, delay=800):
-        print(f"➡️ COMBO: {' + '.join(keys)}")
-
-        # Hold modifier keys
-        for k in keys[:-1]:
-            page.keyboard.down(k)
-
-        page.wait_for_timeout(200)
-
-        # Press last key
-        page.keyboard.press(keys[-1])
-
-        page.wait_for_timeout(200)
-
-        # Release modifier keys
-        for k in reversed(keys[:-1]):
-            page.keyboard.up(k)
-
-        page.wait_for_timeout(delay)
-
-    def click_focus():
-        print("🎯 Setting focus...")
-        page.mouse.click(900, 500)   # adjust if needed
-        page.wait_for_timeout(800)
-        page.keyboard.press("Escape")
-        page.wait_for_timeout(500)
-
-    # STEP 1
-    click_focus()
-    for _ in range(5):
-        press("Tab", 500)
-    combo(["Control", "Enter"])
-
-    # STEP 2
-    click_focus()
-    for _ in range(2):
-        press("Tab", 500)
-    press("Enter", 800)
-
-    # STEP 3
-    click_focus()
-    for _ in range(9):
-        press("Tab", 400)
-    combo(["Alt", "Shift", "F10"])
-
-    # STEP 4
-    click_focus()
-    for _ in range(2):
-        press("Tab", 400)
-    press("Enter", 600)
-    press("Enter", 600)
-
-    # STEP 5
-    click_focus()
-    for _ in range(4):
-        press("Tab", 400)
-    press("Enter", 800)
-
-    print("✅ Keyboard sequence completed")
 
 
-# ==============================
-# MAIN SCRIPT
-# ==============================
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+USERNAME = os.getenv("IHX_USER")
+PASSWORD = os.getenv("IHX_PASS")
+
+if not USERNAME or not PASSWORD:
+    raise ValueError("IHX credentials not loaded from .env")
+
+
+DOWNLOAD_PATH = os.path.join(os.getcwd(), "downloads")
+
+
+def handle_popups(page):
+    print(" Handling popups...")
+
+    # Handle common popup buttons
+    for text in ["Reject", "Close", "No Thanks", "Cancel", "Got it", "Disconnect"]:
+        try:
+            page.locator(f"text={text}").first.click(timeout=3000)
+            print(f"Popup handled: {text}")
+        except:
+            pass
+
+    # Handle Ant Design modal
+    try:
+        if page.locator(".ant-modal-wrap").is_visible():
+            print(" Modal detected, closing...")
+            page.locator(".ant-modal-close").click(timeout=3000)
+            time.sleep(1)
+    except:
+        pass
+
+    # Force remove blocking overlays
+    page.evaluate("""
+        document.querySelectorAll('.ant-modal-wrap').forEach(e => e.remove());
+        document.querySelectorAll('.ant-modal-mask').forEach(e => e.remove());
+    """)
+
+
 def run():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=False)
-        page = browser.new_page()
 
-        print("🔄 Opening MD India portal...")
-        page.goto("https://mdindiaonline.com/LoginPage.aspx?l=pr")
+        context = browser.new_context(accept_downloads=True)
+        page = context.new_page()
 
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector("#txtUserName", timeout=60000)
+        print(" Opening IHX portal...")
+        page.goto("https://provider.ihx.in/", timeout=60000)
 
-        # Enter username
-        print("🔐 Entering username...")
-        page.fill("#txtUserName", "150014895")
+        handle_popups(page)
 
-        # Capture captcha
-        print("📸 Capturing captcha...")
-        page.locator("#imgCaptcha").screenshot(path="captcha.png")
+        print(" Logging in...")
 
-        # Auto open captcha
-        os.startfile("captcha.png")
+        # Fill credentials
+        page.fill('input[type="text"]', USERNAME)
+        page.fill('input[type="password"]', PASSWORD)
 
-        captcha_text = input("👉 Enter captcha: ")
+        # Extra safety
+        page.keyboard.press("Escape")
+        time.sleep(1)
 
-        # Enter captcha
-        page.fill("#txtCaptcha", captcha_text)
+        # Click login (robust)
+        login_btn = page.locator('button[type="submit"]')
+        login_btn.wait_for(state="visible", timeout=10000)
 
-        # Click login
-        print("🚀 Clicking login...")
-        page.click("#btnLogin")
-
-        # Wait after login
-        page.wait_for_load_state("networkidle")
-        page.wait_for_timeout(5000)
-
-        print("✅ Login completed")
-
-        # ==========================
-        # PERFORM KEYBOARD STEPS
-        # ==========================
-        perform_export_keyboard_steps(page)
-
-        # ==========================
-        # DOWNLOAD HANDLING (SAFE)
-        # ==========================
         try:
-            print("📥 Waiting for download...")
+            login_btn.click(timeout=5000)
+        except:
+            print(" Force clicking login...")
+            login_btn.click(force=True)
 
-            with page.expect_download(timeout=60000) as download_info:
-                # If download is triggered by last Enter
-                page.keyboard.press("Enter")
+        # Wait for dashboard
+        page.wait_for_load_state("networkidle")
+        time.sleep(5)
 
-            download = download_info.value
-            download.save_as("output_file.xlsx")
+        print(" Login successful")
 
-            print("✅ File downloaded successfully")
+        # Click Reconciliation
+        try:
+            page.locator("text=Reconciliation").click(timeout=15000)
+        except:
+            print(" Reconciliation not found")
+            browser.close()
+            return
 
-        except Exception as e:
-            print("⚠️ Download not triggered:", e)
+        print(" Waiting for data to load...")
 
-        page.wait_for_timeout(5000)
+        #  FIXED WAIT (NO MORE table issue)
+        page.wait_for_load_state("networkidle")
+        page.wait_for_timeout(8000)
+
+        print(" Data assumed loaded")
+
+        # Ensure focus
+        page.mouse.click(500, 500)
+        time.sleep(1)
+
+        keyboard = page.keyboard
+
+        print("⌨ Performing keystrokes...")
+
+        # Wake up focus
+        keyboard.press("Tab")
+        time.sleep(1)
+
+        # 1 5 Tabs → Ctrl + Enter
+        for _ in range(5):
+            keyboard.press("Tab")
+            time.sleep(0.4)
+        keyboard.press("Control+Enter")
+        time.sleep(1)
+
+        # 2 2 Tabs → Enter
+        for _ in range(2):
+            keyboard.press("Tab")
+            time.sleep(0.4)
+        keyboard.press("Enter")
+        time.sleep(1)
+
+        # 3 9 Tabs → Alt + Shift + F10
+        for _ in range(9):
+            keyboard.press("Tab")
+            time.sleep(0.4)
+        keyboard.press("Alt+Shift+F10")
+        time.sleep(1)
+
+        # 4 2 Tabs → Enter + Enter
+        for _ in range(2):
+            keyboard.press("Tab")
+            time.sleep(0.4)
+        keyboard.press("Enter")
+        time.sleep(0.5)
+        keyboard.press("Enter")
+        time.sleep(1)
+
+        # ---------------------------
+        # Download Handling
+        # ---------------------------
+        print("⬇ Waiting for download...")
+
+        os.makedirs(DOWNLOAD_PATH, exist_ok=True)
+
+        with page.expect_download() as download_info:
+            # 5 4 Tabs → Enter
+            for _ in range(4):
+                keyboard.press("Tab")
+                time.sleep(0.4)
+            keyboard.press("Enter")
+
+        download = download_info.value
+        file_path = os.path.join(DOWNLOAD_PATH, download.suggested_filename)
+        download.save_as(file_path)
+
+        print(f" Download saved: {file_path}")
+
+        time.sleep(5)
         browser.close()
 
 
-# ==============================
-# RUN SCRIPT
-# ==============================
-if __name__ == "__main__":
-    run()
+run()
